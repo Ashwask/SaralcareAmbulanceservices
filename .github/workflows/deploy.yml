@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Must match the Cloudflare Pages project name in your account.
-      CF_PROJECT_NAME: saralcare-ambulance
+      CF_PROJECT_NAME: saralcareambulanceservices
     steps:
       - uses: actions/checkout@v4
         with:
