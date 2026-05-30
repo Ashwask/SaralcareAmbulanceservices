@@ -267,10 +267,22 @@ for (const { file, data } of reports) {
 // routing to many cities is legitimate); only flag cross-brand duplicates
 // (likely accidental copy from one provider to another).
 const phoneIndex = new Map<string, { id: string; brand: string }>();
+// Normalize brand_name so the same brand operating in multiple cities isn't
+// treated as cross-brand. We strip city suffixes (e.g. " (kolkata)") and
+// collapse whitespace so "Apollo Hospitals Ambulance Service (Kolkata)" and
+// "Apollo Hospitals Ambulance Service (Chennai)" share a normalized root.
+function normalizeBrand(b: string | undefined | null): string {
+  return (b ?? "")
+    .toLowerCase()
+    .replace(/\s*\([^)]*\)\s*$/, "") // drop trailing parenthetical
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 for (const { data } of providers) {
   const phone = data.contact?.phone_24h;
   if (!phone || phone === "+91 00000 00000" || phone === "108") continue;
-  const brand = (data.brand_name ?? "").toLowerCase();
+  const brand = normalizeBrand(data.brand_name);
   const prev = phoneIndex.get(phone);
   if (prev && prev.brand !== brand) {
     issues.push({

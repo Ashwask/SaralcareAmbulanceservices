@@ -12,7 +12,7 @@ const repo = "https://github.com/Ashwask/SaralcareAmbulanceservices";
 
 <Base
   title="Saralcare Ambulances — open ambulance directory for India"
-  description="An open, verified, phone-by-phone directory of every ambulance provider in India — government 108, private, hospital-owned, charitable. Free under CC BY-NC-SA. Fork-friendly. No ads, no commission."
+  description="An open directory of ambulance providers in India — government 108, private, hospital-owned, charitable — with a public freshness contract. Seeded from published sources; phone verification underway. Free under CC BY-NC-SA. No ads, no commission."
 >
   <FirstVisitModal />
 
@@ -30,7 +30,7 @@ const repo = "https://github.com/Ashwask/SaralcareAmbulanceservices";
       <span class="mission-title-2">One open directory.</span>
     </h1>
     <p class="lede">
-      Government 108, private operators, hospital-owned fleets, charitable services — published openly, verified by phone, free for any non-commercial use. No ads. No commission. No paid placement.
+      Government 108, private operators, hospital-owned fleets, charitable services — seeded from each provider's own published sources, with a public <a href="/freshness">freshness contract</a> and phone verification underway. Free for any non-commercial use. No ads. No commission. No paid placement.
     </p>
 
     <div class="hero-ctas">
@@ -50,7 +50,7 @@ const repo = "https://github.com/Ashwask/SaralcareAmbulanceservices";
   <section class="stats" aria-label="Project statistics">
     <div><div class="stat-num">{providers.length}</div><div class="stat-label">providers</div></div>
     <div><div class="stat-num">{hospitals.length}</div><div class="stat-label">hospitals</div></div>
-    <div><div class="stat-num">7</div><div class="stat-label">metros + 12 states</div></div>
+    <a class="stat-link" href="/freshness"><div class="stat-num">{verifiedCount}</div><div class="stat-label">verified by phone →</div></a>
     <div><div class="stat-num">CC&nbsp;BY-NC-SA</div><div class="stat-label">data licence</div></div>
   </section>
 
@@ -246,10 +246,12 @@ const repo = "https://github.com/Ashwask/SaralcareAmbulanceservices";
       display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 0.6rem; margin: 2rem 0 0;
     }
-    .stats > div {
+    .stats > div, .stats > a.stat-link {
       background: var(--bg-elev); border: 1px solid var(--border);
       border-radius: 12px; padding: 0.85rem 1rem;
+      display: block; text-decoration: none; color: inherit;
     }
+    .stats > a.stat-link:hover { border-color: var(--accent); }
     .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--fg); }
     .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
 
