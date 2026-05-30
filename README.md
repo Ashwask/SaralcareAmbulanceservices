@@ -211,3 +211,7 @@ This project is maintained under the Saralcare umbrella. The dataset
 and site are an information aggregator only — no operational role, no
 liability accepted (see Disclaimer above and `DISCLAIMER.md`).
 Correspondence is acknowledged within 48 hours.
+
+---
+
+Built by [Studio Ikigai](https://www.thestudioikigai.com/).
