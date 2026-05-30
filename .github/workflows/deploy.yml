@@ -1,0 +1,43 @@
+name: Deploy site to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+# Avoid overlapping deploys; the latest commit on main wins.
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Must match the Cloudflare Pages project name in your account.
+      CF_PROJECT_NAME: saralcare-ambulance
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # activity-feed.ts walks git log
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build site (validate + api + freshness + activity + trends + astro)
+        run: npm run site:build
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site/dist --project-name=${{ env.CF_PROJECT_NAME }} --branch=main
