@@ -1,0 +1,177 @@
+---
+import Base from "@/layouts/Base.astro";
+import { getProviders, getHospitals } from "@/lib/data";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = join(process.cwd(), "..");
+const RTI_DIR = join(ROOT, "sources", "rti");
+const SCRAPES_DIR = join(ROOT, "sources", "scrapes");
+const REPO = "https://github.com/Ashwask/SaralcareAmbulanceservices";
+
+type RtiFile = { file: string; subject: string };
+type ScrapeFile = { file: string; rows: number; bytes: number };
+type Citation = { url: string; type: string; usedBy: { kind: "provider" | "hospital"; id: string; brand: string }[] };
+
+const rti: RtiFile[] = existsSync(RTI_DIR)
+  ? readdirSync(RTI_DIR)
+      .filter((f) => f.endsWith(".md") && f !== "README.md")
+      .sort()
+      .map((f) => {
+        const body = readFileSync(join(RTI_DIR, f), "utf8");
+        const m = body.match(/\*\*Subject:\*\*\s*([^\n]+)/);
+        return { file: f, subject: m ? m[1].trim() : f };
+      })
+  : [];
+
+const scrapes: ScrapeFile[] = existsSync(SCRAPES_DIR)
+  ? readdirSync(SCRAPES_DIR)
+      .filter((f) => !f.startsWith("."))
+      .sort()
+      .map((f) => {
+        const full = join(SCRAPES_DIR, f);
+        const body = readFileSync(full, "utf8");
+        const rows = body.trim() === "" ? 0 : body.trim().split("\n").length - 1; // minus header
+        return { file: f, rows: Math.max(0, rows), bytes: statSync(full).size };
+      })
+  : [];
+
+const providers = getProviders();
+const hospitals = getHospitals();
+
+const map = new Map<string, Citation>();
+for (const p of providers) {
+  for (const s of p.sources ?? []) {
+    if (!s?.url) continue;
+    const key = s.url;
+    if (!map.has(key)) map.set(key, { url: s.url, type: s.type ?? "—", usedBy: [] });
+    map.get(key)!.usedBy.push({ kind: "provider", id: p.id, brand: p.brand_name });
+  }
+}
+for (const h of hospitals) {
+  for (const s of h.sources ?? []) {
+    if (!s?.url) continue;
+    const key = s.url;
+    if (!map.has(key)) map.set(key, { url: s.url, type: s.type ?? "—", usedBy: [] });
+    map.get(key)!.usedBy.push({ kind: "hospital", id: h.id, brand: h.name });
+  }
+}
+
+const citations = [...map.values()].sort((a, b) => b.usedBy.length - a.usedBy.length);
+
+function hostOf(u: string): string {
+  try { return new URL(u).host.replace(/^www\./, ""); } catch { return u; }
+}
+
+function bytesLabel(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+---
+
+<Base title="Sources — Saralcare Ambulance Directory" description="Every public source used to build the Saralcare ambulance directory: RTI applications, third-party scrapes, and per-record citations.">
+  <h2 style="margin-top:0">Sources</h2>
+  <p style="color: var(--muted); max-width: 64ch;">
+    Every claim in the directory comes from somewhere. This page is the audit trail — the formal RTI applications we have filed (or drafted), the third-party scrapes we have ingested, and every URL cited by a provider or hospital record. If a source is missing here, the corresponding record is not in the dataset.
+  </p>
+
+  <section>
+    <h3>RTI applications</h3>
+    <p class="small">Right to Information Act 2005 applications to state and central health departments. <a href={`${REPO}/blob/main/sources/rti/README.md`} rel="noopener">Filing strategy ↗</a></p>
+    {rti.length === 0 ? (
+      <p class="small">No RTI applications on file yet.</p>
+    ) : (
+      <ul>
+        {rti.map((r) => (
+          <li>
+            <a href={`${REPO}/blob/main/sources/rti/${r.file}`} rel="noopener"><code>{r.file}</code></a>
+            &nbsp;— {r.subject}
+          </li>
+        ))}
+      </ul>
+    )}
+    <p class="small" style="color: var(--muted);">
+      Status of each application (drafted / filed / acknowledged / responded) is tracked in <a href={`${REPO}/blob/main/sources/rti/README.md`} rel="noopener">sources/rti/README.md</a>. Responses, when received, will be checked in alongside the application file.
+    </p>
+  </section>
+
+  <section style="margin-top: 2rem;">
+    <h3>Third-party scrapes</h3>
+    <p class="small">Raw scrape artifacts we ingested. Kept under provenance so anyone can reproduce the ingest step.</p>
+    {scrapes.length === 0 ? (
+      <p class="small">No scrapes on file yet.</p>
+    ) : (
+      <table style="width: 100%; border-collapse: collapse; margin-top: 0.6rem;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <th style="text-align:left; padding: 0.5rem 0.4rem;">File</th>
+            <th style="text-align:left; padding: 0.5rem 0.4rem;">Rows</th>
+            <th style="text-align:left; padding: 0.5rem 0.4rem;">Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          {scrapes.map((s) => (
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 0.55rem 0.4rem;">
+                <a href={`${REPO}/blob/main/sources/scrapes/${s.file}`} rel="noopener"><code>{s.file}</code></a>
+              </td>
+              <td style="padding: 0.55rem 0.4rem;" class="small">{s.rows}</td>
+              <td style="padding: 0.55rem 0.4rem;" class="small">{bytesLabel(s.bytes)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+
+  <section style="margin-top: 2rem;">
+    <h3>Per-record citations ({citations.length} unique URLs across {providers.length} providers + {hospitals.length} hospitals)</h3>
+    <p class="small">Every URL cited in a provider's or hospital's <code>sources:</code> array. Sorted by how many records cite it. Each citation links back to the records that use it.</p>
+    {citations.length === 0 ? (
+      <p class="small">No citations yet.</p>
+    ) : (
+      <table style="width: 100%; border-collapse: collapse; margin-top: 0.6rem;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <th style="text-align:left; padding: 0.5rem 0.4rem;">Source URL</th>
+            <th style="text-align:left; padding: 0.5rem 0.4rem;">Type</th>
+            <th style="text-align:left; padding: 0.5rem 0.4rem;">Used by</th>
+          </tr>
+        </thead>
+        <tbody>
+          {citations.map((c) => (
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 0.55rem 0.4rem;">
+                <a href={c.url} rel="noopener" target="_blank">{hostOf(c.url)}</a>
+                <div class="small" style="color: var(--muted); word-break: break-all;">{c.url}</div>
+              </td>
+              <td style="padding: 0.55rem 0.4rem;" class="small">{c.type}</td>
+              <td style="padding: 0.55rem 0.4rem;" class="small">
+                {c.usedBy.length} record{c.usedBy.length === 1 ? "" : "s"}
+                <div style="margin-top: 0.25rem; color: var(--muted);">
+                  {c.usedBy.slice(0, 4).map((u, i) => (
+                    <>
+                      {i > 0 && ", "}
+                      <a href={u.kind === "provider" ? `/providers/${u.id}` : `/hospitals/${u.id}`}>{u.brand}</a>
+                    </>
+                  ))}
+                  {c.usedBy.length > 4 && <> &nbsp;+ {c.usedBy.length - 4} more</>}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+
+  <section style="margin-top: 2rem;">
+    <h3>What's not here yet</h3>
+    <ul class="small">
+      <li><strong>Phone call logs.</strong> Once the verification cycle starts, every record will carry a <code>call_logs[]</code> array (caller initials, date, outcome, notes). Today: zero.</li>
+      <li><strong>RTI responses.</strong> Three applications are drafted, none filed. When responses arrive they will be checked into <code>sources/rti/</code> alongside the application.</li>
+      <li><strong>User-submitted reports.</strong> The schema is live (<a href="/freshness">freshness page</a>); the inbound flow is via <a href={`${REPO}/issues/new/choose`} rel="noopener">GitHub Issues</a>.</li>
+    </ul>
+  </section>
+</Base>
