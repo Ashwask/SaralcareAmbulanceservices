@@ -2,13 +2,6 @@ name: Validate data
 
 on:
   pull_request:
-    paths:
-      - "data/**"
-      - "schema/**"
-      - "scripts/validate.ts"
-      - "scripts/build-api.ts"
-      - "package.json"
-      - "package-lock.json"
   push:
     branches: [main]
 
@@ -20,7 +13,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version-file: ".nvmrc"
           cache: "npm"
 
       - name: Install dependencies
