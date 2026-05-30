@@ -168,6 +168,23 @@ correction or new record.
 
 ---
 
+## Contribution workflow
+
+The `main` branch is protected. **No one — including the maintainer —
+can push directly to it.** Every change goes via pull request:
+
+1. Branch from `main`.
+2. Open a PR. The `validate` workflow runs schema + cross-record
+   consistency checks and must pass.
+3. Merge (squash, linear history enforced).
+4. Cloudflare Pages auto-deploys from `main`.
+
+Why: this is an open civic-data project; the contribution process is
+the product. Direct pushes by the maintainer would undermine the same
+review discipline contributors are asked to follow.
+
+---
+
 ## How to contribute
 
 1. **Report a wrong number or stale record.** Open a GitHub issue (or
