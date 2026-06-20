@@ -9,7 +9,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^6.1.10",
+    "astro": "^6.4.6",
     "js-yaml": "^4.1.0",
     "maplibre-gl": "^4.7.0",
     "@turf/turf": "^7.1.0"
