@@ -1,6 +1,6 @@
 # How SaralcareAmbulanceservices follows PDGI
 
-An open, verified directory of ambulance providers across India. Built on **People's Digital Goods & Infrastructure (PDGI)** principles — people before digital, rights-centric, commons-oriented, transparent ([pdgi.org](https://pdgi.org/)).
+An open directory of ambulance providers across India (records are currently `source-published`; founder phone-verification has not yet begun — 0 records phone-verified). Built on **People's Digital Goods & Infrastructure (PDGI)** principles — people before digital, rights-centric, commons-oriented, transparent ([pdgi.org](https://pdgi.org/)).
 
 This is a public scorecard of how those principles are implemented here, with honest notes on where it falls short. It was generated from a repository audit (2026-07); update it as the code changes.
 
@@ -11,7 +11,7 @@ Status key: ✅ implemented · 🟡 partial · ⛳ gap · — not applicable.
 ## Scorecard
 
 ### People before digital — ✅
-Built for patients-in-emergency; freshness and verification over vanity metrics.
+Built for patients-in-emergency; provenance and freshness over vanity metrics. Records are labelled `source-published` and **0 are phone-verified yet** — the scorecard says so plainly rather than implying an emergency-contact reliability it hasn't earned.
 
 ### Transparency and accountability — ✅
 Per-record source, status and verify-date; public corrections and takedown logs.
